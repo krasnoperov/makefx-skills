@@ -1,0 +1,7 @@
+{
+  "name": "makefx-skills",
+  "description": "Drive the Make Effects (makefx) CLI to produce consistent images, video, and audio - characters, style references, scenes, keyframes-to-video, and audio production with reference-sheet consistency.",
+  "author": {
+    "name": "krasnoperov"
+  }
+}
