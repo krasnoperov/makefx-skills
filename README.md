@@ -17,6 +17,7 @@ pictures, naming references, and changing one thing at a time.
 | [`makefx-images`](skills/makefx-images/SKILL.md) | Characters, style references, scenes, multi-reference composition, editing, consistency |
 | [`makefx-video`](skills/makefx-video/SKILL.md) | Keyframes-first workflow, references, cinematography prompts, production handoff |
 | [`makefx-audio`](skills/makefx-audio/SKILL.md) | Speech, dialogue, music, and SFX production |
+| [`makefx-space-access`](skills/makefx-space-access/SKILL.md) | Inspect private Space links, recover from `/login` redirects, and use CLI/session-state auth correctly |
 
 ## One Idea Behind All Three
 
@@ -34,6 +35,21 @@ npm install -g makefx
 makefx login
 makefx init --space YOUR_SPACE_ID   # or: makefx spaces create "My Space" --init
 ```
+
+## Use In Codex
+
+Install the skill you need from this GitHub repo path. For Space links and auth
+redirects, install:
+
+```text
+repo: krasnoperov/makefx-skills
+path: skills/makefx-space-access
+```
+
+In Codex sessions with the `skill-installer` helper available, ask Codex to
+install that repo/path, then restart Codex so the new skill metadata is loaded.
+Once installed, dropping a `makefx.app/spaces/...` link should trigger
+`makefx-space-access` and make the agent use the CLI first.
 
 ## Use In Claude Code
 
