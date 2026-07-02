@@ -18,9 +18,13 @@ makefx audio dialogue generate --input <script.txt> --name "<name>" -o <file>  #
 makefx audio music    generate "<prompt>" --name "<name>" -o <file>    # beds, cues, stings
 makefx audio sfx      generate "<prompt>" --name "<name>" -o <file>    # discrete effects
 makefx audio <mode>   batch    "<prompt>" --name "<name>" --count <2-8> --output-dir <dir>
+makefx audio <mode>   generate --follow <variant_id> -o <file>         # resume/download long jobs
 ```
 
 `speech` and `dialogue` accept `--input <file>` instead of an inline string.
+`speech` uses `--voice <voice_id>`; `dialogue` uses
+`--dialogue-voices <voice_id,voice_id>`. `music` accepts
+`--provider <elevenlabs|lyria>`.
 
 ## When To Use
 
@@ -43,6 +47,13 @@ makefx init --space YOUR_SPACE_ID
 For spoken audio, the **voice** is what identity is for images: choose it once
 and reuse it so a character or host sounds the same across a whole production.
 Treat a chosen voice like a locked character sheet.
+
+```bash
+makefx audio voices
+makefx audio speech generate \
+  "Welcome to Make Effects, where commands become candy clouds." \
+  --voice VOICE_ID --name "Promo Narration" -o audio/promo-narration.wav
+```
 
 For `dialogue`, write scripts one `Speaker: line` per line and keep speaker
 names stable across files so each character keeps one voice:
@@ -99,6 +110,13 @@ mode-based discipline here carries over directly to that prompt grammar; see the
 `makefx-video` skill.
 
 See `examples/podcast.sh` for a complete working pipeline.
+
+If a long generation outlives the CLI wait, rerun the printed `--follow` command
+to download the completed variant:
+
+```bash
+makefx audio speech generate --follow VARIANT_ID -o audio/result.wav
+```
 
 ## Sources
 

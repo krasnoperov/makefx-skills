@@ -1,6 +1,6 @@
 ---
 name: makefx-video
-description: Generate and refine video clips with the Make Effects (makefx) CLI, keeping characters and style consistent across shots. Use when animating keyframes into video, producing shots for a timeline, directing camera movement with cinematography prompts, or exporting a production for a renderer. Best results come from building image keyframes first, then animating them.
+description: Generate and refine video clips with the Make Effects (makefx) CLI, keeping characters and scenes consistent across shots. Use when animating keyframes into video, directing camera movement with cinematography prompts, or turning image references into short clips. Best results come from building image keyframes first, then animating them.
 allowed-tools: Bash
 ---
 
@@ -16,17 +16,22 @@ then animate them.
 makefx video generate "<prompt>" --name "<name>" --type animation -o <file>
 makefx video refine  --variant <id> "<prompt>" -o <file>
 makefx video derive  --refs <id_or_file,...> --name "<name>" "<prompt>" -o <file>
+makefx video generate --follow <variant_id> -o <file>
 ```
 
 `video derive --refs` accepts completed **image** variant IDs (your keyframes),
 completed video variants, or local image files. `video` has no `batch`.
+Use `--first-frame <ref>` and optional `--last-frame <ref>` for Veo first/last
+frame generation. Use `--duration <4|6|8>`, `--resolution <720p|1080p>`,
+`--tier <generate|fast|lite>`, and `--aspect <ratio>` when the shot needs explicit
+controls.
 
 ## When To Use
 
 - Animate a locked keyframe into a clip.
 - Keep one character recognisable across many shots.
 - Direct a specific camera move.
-- Produce shots with timeline metadata and export for a renderer.
+- Produce short clips that can be compared, chosen, and continued.
 
 ## Prerequisites
 
@@ -49,8 +54,7 @@ identity in the keyframe and Veo only has to solve the motion.
 makefx video derive \
   --refs KEYFRAME_VARIANT_ID \
   --name "Episode 01 Shot 001" --type animation \
-  --production-id episode-01 --shot-id shot-001 \
-  --scene-label "Market" --timeline-start-ms 0 --duration-ms 8000 \
+  --duration 8 --resolution 1080p --tier fast \
   "Slow dolly-in, subtle crowd movement, keep the hero centered" \
   -o video/episode-01/shot-001.mp4
 ```
@@ -75,27 +79,25 @@ when you ask (see the `makefx-audio` skill).
 
 ## Clip Length And Models
 
-Clips are short (4, 6, or 8 seconds). Note that a referenced clip, or anything
-above the base resolution, is produced at the longer 8-second length — plan your
-beats accordingly. Veo runs in three tiers (a default `generate` model plus
-faster, cheaper `fast`/`lite` variants); tier and resolution are server-side
-defaults today rather than CLI flags. Match the number of action beats to the
-clip length you will actually get.
-
-## Hand Off To A Renderer
-
-Attach production metadata at generation time, then export the whole production
-as renderer-ready scene arguments:
+Clips are short (4, 6, or 8 seconds). Match the number of action beats to the
+clip length you request. Resolution and tier are explicit CLI choices, so prefer
+fast/lower-resolution passes for exploration and higher resolution for final
+clips.
 
 ```bash
-makefx productions export --production-id episode-01 -o handoff/episode-01.scenes.args
-# structured form:
-makefx productions export --production-id episode-01 --json -o handoff/episode-01.scenes.json
+makefx video generate \
+  "A soft command-line candy factory assembling cloud marshmallows and unicorns" \
+  --name "CLI Candy Factory Promo" --type animation \
+  --duration 6 --resolution 1080p --tier fast --aspect 16:9 \
+  -o video/cli-candy-factory.mp4
 ```
 
-Export downloads media through your authenticated session and emits sorted
-`--scene '<startMs>|<label>|<path>'` arguments. Keep variant IDs in your
-shotlist as the source of truth, not local filenames.
+If a long generation outlives the CLI wait, rerun the printed `--follow` command
+to download the completed variant:
+
+```bash
+makefx video generate --follow VARIANT_ID -o video/result.mp4
+```
 
 See `examples/keyframe-to-shot.sh` for a complete working pipeline.
 

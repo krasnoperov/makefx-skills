@@ -4,9 +4,9 @@
 produce consistent images, video, and audio from the command line, and teach
 agents to do it well.
 
-Make Effects is an AI media production workspace. The `makefx` CLI drives the
-hosted production graph: start generation jobs, refine and derive assets, track
-variants and lineage, and export production handoff data. These skills encode
+Make Effects is an AI media workspace. The `makefx` CLI drives the hosted Space:
+start generation jobs, refine and derive assets, track variants and lineage, and
+download completed media. These skills encode
 the *practices* that keep results consistent — building characters before
 pictures, naming references, and changing one thing at a time.
 
@@ -14,8 +14,8 @@ pictures, naming references, and changing one thing at a time.
 
 | Skill | Use it for |
 |-|-|
-| [`makefx-images`](skills/makefx-images/SKILL.md) | Characters, style references, scenes, multi-reference composition, editing, consistency |
-| [`makefx-video`](skills/makefx-video/SKILL.md) | Keyframes-first workflow, references, cinematography prompts, production handoff |
+| [`makefx-images`](skills/makefx-images/SKILL.md) | Characters, scenes, references, multi-reference composition, editing, consistency |
+| [`makefx-video`](skills/makefx-video/SKILL.md) | Keyframes-first workflow, references, cinematography prompts, short clips |
 | [`makefx-audio`](skills/makefx-audio/SKILL.md) | Speech, dialogue, music, and SFX production |
 | [`makefx-space-access`](skills/makefx-space-access/SKILL.md) | Inspect private Space links, recover from `/login` redirects, and use CLI/session-state auth correctly |
 
@@ -27,6 +27,9 @@ Treat the model like a crew you brief in writing, not a slot machine:
    keyframes for video, a fixed voice for audio. Reuse it everywhere.
 2. **Name every reference explicitly** — tell the model what each input is *for*.
 3. **Change one variable per turn** — and verify before the next step.
+4. **Use visible primitives only** — generate, refine, derive, batch, upload,
+   active variant, ratings, refs, and lineage. Style, rotation, productions, and
+   compositions are not separate CLI workflows.
 
 ## Prerequisites
 
@@ -83,7 +86,7 @@ character").
 
 The practices here are distilled from the Make Effects documentation:
 
-- Media production playbooks (`docs/playbooks/`) — the prose behind each skill.
+- Media playbooks (`docs/playbooks/`) — the prose behind each skill.
 - Model & parameter selection reference (`docs/model-and-parameter-selection.md`).
 - CLI media production cookbook (`docs/cli-media-production-cookbook.md`).
 
