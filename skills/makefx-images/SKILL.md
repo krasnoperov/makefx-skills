@@ -1,6 +1,6 @@
 ---
 name: makefx-images
-description: Generate, refine, and combine images with the Make Effects (makefx) CLI while keeping characters, styles, and scenes consistent. Use when creating game art or production images, building consistent characters across many pictures, applying a shared style, composing multiple references into a scene, or editing an existing image without redrawing it.
+description: Generate, refine, and combine images with the Make Effects (makefx) CLI while keeping characters and scenes consistent. Use when creating game art images, building reusable reference assets, composing multiple references into a scene, comparing candidates, or editing an existing image without redrawing it.
 allowed-tools: Bash
 ---
 
@@ -12,26 +12,28 @@ with prompt, provider metadata, and lineage.
 
 ## Core Primitives
 
-Three operations compose into any image workflow:
+Four operations compose into any image workflow:
 
 ```bash
 makefx generate "<prompt>" --name "<name>" --type <type> -o <file>     # Text → Image
 makefx refine  --variant <id> "<prompt>" -o <file>                     # Edit an existing variant
 makefx derive  --refs <id_or_file,...> --name "<name>" "<prompt>" -o <file>  # Combine references → new image
 makefx batch   "<prompt>" --name "<name>" --count <2-8> --mode <explore|set> --output-dir <dir>
+makefx generate --follow <variant_id> -o <file>                         # Resume/download long jobs
 ```
 
 `--refs` accepts website variant IDs or local image files (local files are
 uploaded as visible reference assets first). `--type` is one of `character`,
 `scene`, `item`, `animation` (default `character`). `--aspect <ratio>` is
-optional.
+optional. `--model <pro|flash>` and `--size <1K|2K|4K>` select image quality and
+output size when supported by the chosen model.
 
 ## When To Use
 
-- Generate production images from text.
+- Generate images from text.
 - Build a character you can reuse across many images (consistency).
-- Apply one shared look across a space (style anchoring).
-- Compose a character + background + style into one scene.
+- Compose a character + prop + background into one scene.
+- Explore several candidates, then rate/star/set the active variant.
 - Edit a finished image without losing everything else.
 
 ## Prerequisites
@@ -52,11 +54,9 @@ prompt so the model can follow along."[^deepmind]
 ### Build A Character Before A Picture
 
 1. Generate one strong seed image of the character.
-2. Turn it into a multi-view reference (front, three-quarter, side, back). In
-   Make Effects this is the **rotation pipeline** (`turnaround`, `4-directional`,
-   `8-directional`) — it feeds each completed view back as a reference for the
-   next, which is the character-sheet method, automated.
-3. Reuse that variant ID as a `--refs` input in every later scene.
+2. Refine or derive a small character sheet manually: front, three-quarter, side,
+   back, expressions, props. Each result is just another variant with lineage.
+3. Reuse the best completed variant IDs as `--refs` inputs in later scenes.
 
 Practical limits: clean references ≥1024px, three to six angles, and roughly six
 references max for faces before identity drifts.[^laozhang] Do not hunt for a
@@ -77,8 +77,8 @@ makefx derive \
   --aspect 16:9 -o keyframes/hero-market.png
 ```
 
-Up to 14 references are accepted. If a space **style** is active, its images are
-prepended automatically and count toward that limit.
+Up to 14 references are accepted by the Pro model. Flash is faster, but supports
+only one reference, so use it for quick single-reference iterations.
 
 ### Change One Variable Per Turn
 
@@ -104,21 +104,20 @@ description, not keywords.[^deepmind][^gcloud] Three rules:
 
 For on-image text, quote the exact words and name the typeface.
 
-## Style References
-
-Set a space style once (a description plus up to five reference images); it is
-injected into every generation so you never retype it. Anchor to **one or two
-styles**, never five — conflicting styles break continuity.[^chatsmith] To move
-an existing image into a new look, treat style transfer as a `refine`/`derive`
-with the source as a reference, not a fresh `generate`.
-
 ## Model Selection
 
 Image generation defaults to the **Pro** model (`gemini-3-pro-image-preview`):
 higher quality, up to 14 references, the right choice for composition and final
 assets. A faster **Flash** model (`gemini-2.5-flash-image`) exists for quick
-single-reference iteration but accepts only one reference. Selection is a
-server-side default today — the CLI does not take a `--model` flag.
+single-reference iteration but accepts only one reference.
+
+Use CLI controls directly:
+
+```bash
+makefx generate "A soft console-themed asset factory" \
+  --name "Factory Style" --type scene --model pro --size 1K --aspect 16:9 \
+  -o images/factory-style.png
+```
 
 ## Batch For Options
 
@@ -133,12 +132,22 @@ makefx batch "Four explorations for a rainy alley establishing shot" \
 `--mode explore` makes many variants of one asset; `--mode set` makes many
 assets.
 
-## Inspect And Download
+## Inspect, Choose, And Download
 
 ```bash
 makefx assets                              # list assets
 makefx assets show ASSET_ID --json         # variants + lineage
 makefx assets download VARIANT_ID -o references/source.png
+makefx variants star VARIANT_ID
+makefx variants rate VARIANT_ID approved
+makefx assets set-active ASSET_ID VARIANT_ID
+```
+
+If a long generation outlives the CLI wait, rerun the printed `--follow` command
+to download the completed variant:
+
+```bash
+makefx generate --follow VARIANT_ID -o images/result.png
 ```
 
 See `examples/consistent-character.sh` for a complete working pipeline.
