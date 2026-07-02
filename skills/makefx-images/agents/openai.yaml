@@ -1,0 +1,4 @@
+interface:
+  display_name: "Make Effects Images"
+  short_description: "Consistent image production with makefx"
+  default_prompt: "Use $makefx-images to create consistent production images with the makefx CLI."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Make Effects Video"
+  short_description: "Keyframe-first video production with makefx"
+  default_prompt: "Use $makefx-video to turn image keyframes into a consistent makefx video shot."

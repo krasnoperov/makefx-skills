@@ -1,0 +1,4 @@
+interface:
+  display_name: "Make Effects Audio"
+  short_description: "Speech, dialogue, music, and SFX with makefx"
+  default_prompt: "Use $makefx-audio to produce narration, dialogue, music, or sound effects with makefx."
