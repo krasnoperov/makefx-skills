@@ -38,17 +38,35 @@ makefx init --space YOUR_SPACE_ID   # or: makefx spaces create "My Space" --init
 
 ## Use In Codex
 
-Install the skill you need from this GitHub repo path. For Space links and auth
-redirects, install:
+Install one or more skill folders from this GitHub repo. With Codex's
+`skill-installer` helper, ask:
 
 ```text
-repo: krasnoperov/makefx-skills
-path: skills/makefx-space-access
+Install Codex skills from repo krasnoperov/makefx-skills:
+skills/makefx-images
+skills/makefx-video
+skills/makefx-audio
+skills/makefx-space-access
 ```
 
-In Codex sessions with the `skill-installer` helper available, ask Codex to
-install that repo/path, then restart Codex so the new skill metadata is loaded.
-Once installed, dropping a `makefx.app/spaces/...` link should trigger
+Or install directly:
+
+```bash
+python3 ~/.codex/skills/.system/skill-installer/scripts/install-skill-from-github.py \
+  --repo krasnoperov/makefx-skills \
+  --path skills/makefx-images skills/makefx-video skills/makefx-audio skills/makefx-space-access
+```
+
+For only authenticated Space inspection, install just:
+
+```bash
+python3 ~/.codex/skills/.system/skill-installer/scripts/install-skill-from-github.py \
+  --repo krasnoperov/makefx-skills \
+  --path skills/makefx-space-access
+```
+
+Restart Codex after installing so the new skill metadata is loaded. Once
+installed, dropping a `makefx.app/spaces/...` link should trigger
 `makefx-space-access` and make the agent use the CLI first.
 
 ## Use In Claude Code

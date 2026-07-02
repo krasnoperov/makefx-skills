@@ -1,0 +1,4 @@
+interface:
+  display_name: "Make Effects Space Access"
+  short_description: "Inspect private makefx Spaces through the CLI"
+  default_prompt: "Use $makefx-space-access to inspect this private makefx Space link through the CLI."
