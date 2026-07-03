@@ -77,8 +77,8 @@ makefx derive \
   --aspect 16:9 -o keyframes/hero-market.png
 ```
 
-Up to 14 references are accepted by the Pro model. Flash is faster, but supports
-only one reference, so use it for quick single-reference iterations.
+Up to 14 references are accepted. Flash is faster; use it for quick iteration
+when speed matters more than final-detail quality.
 
 ### Change One Variable Per Turn
 
@@ -94,8 +94,8 @@ makefx refine --variant BACKGROUND_VARIANT_ID \
 
 ## Prompt Skeleton For Scenes
 
-Write **Subject + Action + Location + Composition + Style** as concrete
-description, not keywords.[^deepmind][^gcloud] Three rules:
+Write **Subject + Action + Location + Composition + Visual Treatment** as
+concrete description, not keywords.[^deepmind][^gcloud] Three rules:
 
 - **Positive framing** — "empty street," not "no cars."
 - **Real camera vocabulary** — "low angle," "85mm lens," "shallow depth of field,"
@@ -106,17 +106,17 @@ For on-image text, quote the exact words and name the typeface.
 
 ## Model Selection
 
-Image generation defaults to the **Pro** model (`gemini-3-pro-image-preview`):
+Image generation defaults to the **Pro** model (`gemini-3-pro-image`):
 higher quality, up to 14 references, the right choice for composition and final
-assets. A faster **Flash** model (`gemini-2.5-flash-image`) exists for quick
-single-reference iteration but accepts only one reference.
+assets. A faster **Flash** model (`gemini-3.1-flash-image`) exists for quick
+iteration and also accepts up to 14 references.
 
 Use CLI controls directly:
 
 ```bash
 makefx generate "A soft console-themed asset factory" \
-  --name "Factory Style" --type scene --model pro --size 1K --aspect 16:9 \
-  -o images/factory-style.png
+  --name "Factory Look" --type scene --model pro --size 1K --aspect 16:9 \
+  -o images/factory-look.png
 ```
 
 ## Batch For Options

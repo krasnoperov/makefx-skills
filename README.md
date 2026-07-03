@@ -28,8 +28,8 @@ Treat the model like a crew you brief in writing, not a slot machine:
 2. **Name every reference explicitly** — tell the model what each input is *for*.
 3. **Change one variable per turn** — and verify before the next step.
 4. **Use visible primitives only** — generate, refine, derive, batch, upload,
-   active variant, ratings, refs, and lineage. Style, rotation, productions, and
-   compositions are not separate CLI workflows.
+   active variant, ratings, refs, and lineage. Do not invent style, rotation,
+   production, or composition workflows that the CLI does not expose.
 
 ## Prerequisites
 
