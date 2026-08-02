@@ -1,124 +1,83 @@
 ---
 name: makefx-audio
-description: Produce narration, dialogue, music, and sound effects with the Make Effects (makefx) CLI. Use when generating voiceover or host narration, multi-speaker character dialogue, music beds and stings, or discrete sound effects — including for podcasts and social promos. Choose the right audio mode and keep voices consistent across a production.
-allowed-tools: Bash
+description: Produce and revise narration, dialogue, music, and sound effects with the Make Effects (makefx) CLI. Use for voiceover, multi-speaker dialogue, music beds and stings, or discrete sound effects while keeping voices consistent.
 ---
 
 # Make Effects: Audio Production
 
-CLI: `makefx audio <speech|dialogue|music|sfx> <generate|batch> [options]`. Audio
-uses explicit **modes** — picking the wrong one is the most common reason audio
-comes out flat. Audio commands do not accept `--refs`, `derive`, or `refine`.
+Use the current noun-verb CLI contract and select the correct typed audio mode.
+Before running a cached command, check `makefx --version` and the
+[machine-readable CLI contract](https://makefx.app/.well-known/makefx-cli-contract.json).
 
 ## Modes
 
 ```bash
-makefx audio speech   generate "<text>" --name "<name>" -o <file>      # single-voice narration
-makefx audio dialogue generate --input <script.txt> --name "<name>" -o <file>  # multi-speaker
-makefx audio music    generate "<prompt>" --name "<name>" -o <file>    # beds, cues, stings
-makefx audio sfx      generate "<prompt>" --name "<name>" -o <file>    # discrete effects
-makefx audio <mode>   batch    "<prompt>" --name "<name>" --count <2-8> --output-dir <dir>
-makefx audio <mode>   generate --follow <variant_id> -o <file>         # resume/download long jobs
+makefx audio voices --json
+makefx audio speech generate "<text>" --voice <voice-id> --name "<name>" -o <file>
+makefx audio dialogue generate --input <script.txt> --dialogue-voices <id,id> --name "<name>" -o <file>
+makefx audio music generate "<prompt>" --model <model> --name "<name>" -o <file>
+makefx audio sfx generate "<prompt>" --name "<name>" -o <file>
+makefx audio <speech|dialogue|music|sfx> regenerate <variant-ref> "<changes>" --wait
 ```
 
-`speech` and `dialogue` accept `--input <file>` instead of an inline string.
-`speech` uses `--voice <voice_id>`; `dialogue` uses
-`--dialogue-voices <voice_id,voice_id>`. `music` accepts
-`--provider <elevenlabs|lyria>`.
-
-## When To Use
-
-- Narration or voiceover (`speech`).
-- Character conversations / multi-speaker scenes (`dialogue`).
-- Music beds, cues, stings (`music`).
-- Sound effects (`sfx`).
-- Podcast audio and social promos (combine the above).
+Use `makefx models list --media audio --available` and `makefx models show
+<model>` for current model and capability choices. The current CLI has no audio
+batch alias; create deliberate candidates and compare their Variant references.
 
 ## Prerequisites
 
 ```bash
 npm install -g makefx
+makefx --version
 makefx login
 makefx init --space YOUR_SPACE_ID
 ```
 
 ## Voice Is The Reference Asset
 
-For spoken audio, the **voice** is what identity is for images: choose it once
-and reuse it so a character or host sounds the same across a whole production.
-Treat a chosen voice like a locked character sheet.
+Choose a voice once and reuse its public voice ID across a production:
 
 ```bash
-makefx audio voices
+makefx audio voices --json
 makefx audio speech generate \
-  "Welcome to Make Effects, where commands become candy clouds." \
+  "Welcome to Make Effects, where commands become finished media." \
   --voice VOICE_ID --name "Promo Narration" -o audio/promo-narration.wav
 ```
 
-For `dialogue`, write scripts one `Speaker: line` per line and keep speaker
-names stable across files so each character keeps one voice:
+For dialogue, write one `Speaker: line` per line, keep speaker order stable, and
+map that order to `--dialogue-voices`.
 
-```text
-Host: Welcome back to the forge.
-Blacksmith: Took you long enough. Grab a hammer.
-Host: Easy — I only just put my coffee down.
-```
+## Brief Each Mode Deliberately
 
-When you write a line, write the **delivery** too — state who speaks, their tone,
-and pacing rather than leaving it to chance.[^veo3]
-
-## Music: Brief It Like A Supervisor
-
-Describe genre and era, tempo, key instruments, and a dynamic arc — and keep the
-brief internally consistent. Be specific, don't over-complicate, and never ask
-for contradictions like music that is both "fast and slow."[^lyria]
+- Speech: write the words, voice, tone, pacing, and emphasis.
+- Dialogue: keep speaker names stable and describe delivery in each line.
+- Music: describe genre, era, tempo, instruments, and dynamic arc.[^lyria]
+- SFX: describe the concrete source, action, duration, and desired silence.
 
 ```bash
-makefx audio music batch \
-  "Three 20-second low-intensity fantasy workshop beds, warm strings and soft \
-   hand percussion, no vocals, gentle and unobtrusive" \
-  --name "Workshop Music Bed" --count 3 --output-dir audio/music-beds
-```
+makefx audio music generate \
+  "A 20-second low-intensity fantasy workshop bed, warm strings, soft hand percussion, no vocals" \
+  --model eleven-music --name "Workshop Music Bed" -o audio/music-bed.mp3
 
-Use `batch` when the next step needs several candidates.
-
-## SFX: Tie Sound To The Action
-
-Describe the sound concretely, and when it accompanies video, tie it to a
-visible action.[^veo3] State what should stay silent, too.
-
-```bash
 makefx audio sfx generate \
-  "A crisp inventory item pickup sound effect, short and bright" \
+  "A crisp inventory item pickup, short and bright" \
   --name "Item Pickup SFX" -o audio/item-pickup.wav
 ```
 
-## Modes At A Glance
+## Regenerate And Download
 
-| Need | Mode |
-|-|-|
-| Narration / voiceover | `speech` (one voice, reused) |
-| Multi-speaker scene | `dialogue` (stable `Speaker:` names) |
-| Bed, cue, sting | `music` (genre/era/tempo/instruments/dynamics) |
-| Discrete effect | `sfx` (concrete, tied to on-screen action) |
+Use regeneration for a sibling result and retry only for an unchanged failed
+attempt:
 
-## Looking Ahead: Audio With Video In One Step
-
-Google's Veo can generate synchronized dialogue, SFX, and ambience *with* the
-video — but only when the prompt describes the audio layer explicitly.[^veo3] The
-mode-based discipline here carries over directly to that prompt grammar; see the
-`makefx-video` skill.
+```bash
+makefx audio speech regenerate NARRATION_VARIANT_REF \
+  "Softer delivery with a short pause after the first sentence" --wait
+makefx assets download RESULT_VARIANT_REF -o audio/promo-narration-v2.wav
+makefx variants retry FAILED_VARIANT_REF
+```
 
 See `examples/podcast.sh` for a complete working pipeline.
 
-If a long generation outlives the CLI wait, rerun the printed `--follow` command
-to download the completed variant:
-
-```bash
-makefx audio speech generate --follow VARIANT_ID -o audio/result.wav
-```
-
 ## Sources
 
-[^veo3]: Veo3AI (2026). "Veo 3 Native Audio Prompt Guide." https://www.veo3ai.io/blog/veo-3-native-audio-prompt-guide-2026
 [^lyria]: Google DeepMind. "How to create effective prompts with Lyria." https://deepmind.google/models/lyria/prompt-guide/

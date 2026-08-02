@@ -14,21 +14,22 @@ mkdir -p podcast scripts
 makefx audio speech generate \
   "A calm host intro: Welcome back to the forge, where we talk shop about \
    building games." \
-  --name "Podcast Intro Narration" -o podcast/intro.wav
+  --voice VOICE_ID --name "Podcast Intro Narration" -o podcast/intro.wav
 
 # 2. Multi-speaker conversation from a script file (Speaker: line per line)
 makefx audio dialogue generate \
   --input scripts/podcast-conversation.txt \
+  --dialogue-voices HOST_VOICE_ID,GUEST_VOICE_ID \
   --name "Podcast Conversation" -o podcast/conversation.wav
 
 # 3. A short music sting
 makefx audio music generate \
   "A 12-second upbeat synth podcast sting, bright and clean, no vocals" \
-  --name "Podcast Sting" -o podcast/sting.wav
+  --model eleven-music --name "Podcast Sting" -o podcast/sting.wav
 
-# 4. A couple of effect options to choose between
-makefx audio sfx batch \
-  "Short UI transition whooshes, clean and modern" \
-  --name "Transition Whoosh" --count 3 --output-dir podcast/sfx
+# 4. A transition effect. Generate additional named candidates deliberately.
+makefx audio sfx generate \
+  "A short UI transition whoosh, clean and modern" \
+  --name "Transition Whoosh" -o podcast/transition-whoosh.wav
 
-echo "Done. Assemble in your editor; inspect with: makefx assets --json"
+echo "Done. Assemble in your editor; inspect with: makefx assets list --json"

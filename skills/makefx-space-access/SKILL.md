@@ -1,70 +1,67 @@
 ---
 name: makefx-space-access
-description: Inspect authenticated Make Effects Space links and recover from makefx.app/spaces/... or /login redirects. Use when a user drops a Make Effects or makefx.app Space URL, asks what is in a Space, or an agent hits the login page while trying to inspect Space content; prefer the makefx CLI, and mint a web session only when browser or curl inspection is needed.
+description: Inspect authenticated Make Effects Space links and recover from makefx.app/spaces/... or /login redirects. Use when a user shares a private Space URL; prefer current read-only makefx CLI commands, and mint a web session only for rendered UI inspection.
 ---
 
 # Make Effects: Space Access
 
-Use this skill when a user shares a Make Effects Space link or when browser
-inspection lands on `/login`. Do not stop at "could not inspect." The Space is
-private; use authenticated Make Effects tooling.
+Use authenticated MakeFX tooling when a private Space URL redirects to `/login`.
+Do not treat the redirect as evidence that the Space is unavailable.
+
+Before running a cached command, check `makefx --version` and the
+[machine-readable CLI contract](https://makefx.app/.well-known/makefx-cli-contract.json).
 
 ## Default Path: CLI First
 
-1. Extract the Space id from URLs like `https://makefx.app/spaces/<space_id>`.
-2. Check whether CLI auth already works by trying a read-only command:
+1. Extract the Space ID from `https://makefx.app/spaces/<space-id>`.
+2. Probe the exact Space with a read-only command:
 
 ```bash
-makefx spaces --id <space_id> --json
+makefx spaces show <space-id> --json
 ```
 
-If it succeeds, the agent is already authorized. If it says `Not logged in` or
-`Token expired`, run `makefx login` and retry the same read. Do not ask the user
-to log in again until this probe fails.
+If it reports `Not logged in` or `Token expired`, run `makefx login` and retry
+the same read.
 
-3. Inspect the Space through the CLI:
+3. Inspect its Assets:
 
 ```bash
-makefx spaces --id <space_id> --json
-makefx assets --space <space_id> --json
+makefx assets list --space <space-id> --json
+makefx assets show <asset-ref> --space <space-id> --json
+makefx variants show <variant-ref> --space <space-id> --json
 ```
 
-4. For details, use the IDs returned by the CLI:
+4. Download exact media only when needed:
 
 ```bash
-makefx assets show <asset_id> --space <space_id> --json
-makefx assets download <variant_id> --space <space_id> -o references/<variant_id>
-makefx listen --space <space_id> --json
+makefx assets download <variant-ref> --space <space-id> -o references/result
 ```
 
-Prefer JSON output whenever available. Summarize the content from CLI data
-instead of claiming the web page is inaccessible.
+Prefer compact Asset and Variant references returned by the CLI. Summarize from
+the authenticated data instead of claiming the web page is inaccessible.
 
 ## Browser Or Curl Inspection
 
-Only mint a browser/curl session when the task genuinely needs the rendered web
-surface, route behavior, headers, screenshots, or media previews.
-
-From the Make Effects app repo, exchange the stored CLI bearer token for a
-short-lived web cookie:
+Mint a browser/curl session only when the task needs the rendered surface,
+route behavior, headers, screenshots, or media previews. From the Make Effects
+app repository:
 
 ```bash
 pnpm auth:session-state --format cookie
 pnpm auth:session-state --format storage --out .auth/makefx-storage.json
 ```
 
-Use the cookie for `curl` or the storage state for Playwright. If the helper is
-not available in the current checkout, fall back to CLI inspection and tell the
-user the browser-cookie bridge requires the Make Effects app repo.
+Use the cookie for `curl` or the storage state for Playwright. If this helper is
+not available, continue with CLI inspection and explain that the browser-cookie
+bridge belongs to the app repository.
 
 ## Recovery Rules
 
 - If `makefx` is missing, install it with `npm install -g makefx`.
-- If CLI auth is missing or expired, read commands report `Not logged in` or
-  `Token expired`; run `makefx login` and retry the original read.
-- If a link redirects to `/login`, treat that as an auth prompt, not evidence
-  that the content cannot be inspected.
-- If a command lacks `--json`, use the most specific command available and
-  parse the stable IDs and names from the output.
-- Do not read Cloudflare D1, Durable Object storage, R2, or private media
-  buckets directly for ordinary Space inspection.
+- If its version is below the published minimum, run the contract's matching
+  `packageManagerUpgradeCommands` entry, then verify with `makefx --version`.
+- Retry the original read after `makefx login`; do not substitute a different
+  command as an auth probe.
+- Prefer `--json` where help advertises it.
+- Do not read D1, Durable Object storage, R2, or private media buckets directly
+  for ordinary Space inspection.
