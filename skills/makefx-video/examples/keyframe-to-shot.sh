@@ -1,42 +1,32 @@
 #!/bin/bash
-# Keyframe → Shot Pipeline (Make Effects)
-#
-# Build a locked image keyframe, animate it into a shot with timeline metadata,
-# then export the production for a renderer.
-#
-# Prereqs: `makefx login` and a bound space (`makefx init --space <id>`).
+# Keyframe to Shot Pipeline (Make Effects 1.6+)
+# Prereqs: `makefx login` and a bound Space (`makefx init --space <id>`).
 
 set -e
-mkdir -p keyframes video/episode-01 handoff
+mkdir -p keyframes video/episode-01
 
-# 1. Build the keyframe as an image (identity + composition locked here)
-makefx generate \
+makefx image generate \
   "Hero centered in a town market at morning, cinematic composition, depth" \
   --name "Shot 001 Keyframe" --type scene --aspect 16:9 \
   -o keyframes/shot-001.png
 
-# Capture the keyframe variant ID (from `makefx assets show`) and set it here:
-KEYFRAME_VARIANT_ID="REPLACE_WITH_KEYFRAME_VARIANT_ID"
+KEYFRAME_VARIANT_REF="REPLACE_WITH_KEYFRAME_VARIANT_REF"
 
-# 2. Animate the keyframe with production metadata
-makefx video derive \
-  --refs "$KEYFRAME_VARIANT_ID" \
+makefx video generate \
+  "Slow dolly-in, subtle crowd movement, keep the hero centered and sharp. \
+   Warm morning light. Ambient market murmur." \
+  --first-frame "$KEYFRAME_VARIANT_REF" \
   --name "Episode 01 Shot 001" --type animation \
-  --production-id episode-01 --shot-id shot-001 \
-  --scene-label "Market" --timeline-start-ms 0 --duration-ms 8000 \
-  "Slow dolly-in, subtle crowd movement in the background, keep the hero \
-   centered and sharp. Warm morning light. Ambient market murmur." \
+  --duration 8 --resolution 1080p --tier fast \
   -o video/episode-01/shot-001.mp4
 
-# 3. Refine one aspect, preserving the rest
-makefx video refine \
-  --variant SHOT_001_VIDEO_VARIANT_ID \
-  --production-id episode-01 --shot-id shot-001b \
-  --scene-label "Market" --timeline-start-ms 0 --duration-ms 8000 \
-  "Smooth out the camera movement and reduce background motion" \
-  -o video/episode-01/shot-001b.mp4
+SHOT_VARIANT_REF="REPLACE_WITH_SHOT_VARIANT_REF"
 
-# 4. Export the production for a renderer
-makefx productions export --production-id episode-01 -o handoff/episode-01.scenes.args
+makefx video regenerate "$SHOT_VARIANT_REF" \
+  "Smooth the camera movement. Keep framing, character motion, lighting, and audio unchanged." \
+  --wait
 
-echo "Done. Scene args written to handoff/episode-01.scenes.args"
+RESULT_VARIANT_REF="REPLACE_WITH_REGENERATED_VARIANT_REF"
+makefx assets download "$RESULT_VARIANT_REF" -o video/episode-01/shot-001b.mp4
+
+echo "Done. Inspect with: makefx variants show $RESULT_VARIANT_REF --json"
